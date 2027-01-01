@@ -73,7 +73,7 @@ dialog::backdrop{background:#000c}
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d',{alpha:false}),pic=new Image(),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],{sin,cos,hypot}=Math,now=()=>performance.now()/1000
 const dial=$('input[type=range]'),D=$('dialog'),eq=$('#eq'),bar=$('.presets')
 const channels=[
-[888,'First contact','Tap the water three times.','I heard three knocks. I live on the top floor. They came from above.'],
+[888,'First contact','Tap three times. Drag a hand or foot.','I heard three knocks. I live on the top floor. They came from above.'],
 [912,'Foam colony','Pop the six drifting bubbles.','There was a small room inside each bubble. In one of them I was still asleep.'],
 [946,'Blind spot','Hold on the glowing eye for 2 seconds.','Someone scratched out my eyes on the hotel register. I could see better after that.'],
 [975,'Plumbing code','Watch the lights. Repeat their order.','Left. Right. Middle. The taps turned in the same order at every address I ever lived at.'],
@@ -120,7 +120,7 @@ $('#sound').onclick=()=>{muted=!muted;audioUI();if(muted)ctx?.suspend();else pin
 function popup(s,ms=1950){clearTimeout(warning);$('#message').textContent=s;$('#message').hidden=false;warning=setTimeout(()=>$('#message').hidden=true,ms)}
 function modal(html){$('#modal').innerHTML=html;if(!D.open)D.showModal();D.scrollTop=0}
 $('#close').onclick=()=>D.close()
-$('#help').onclick=()=>modal('<h2>ROOM 404 • 2003</h2><p>Someone left a modem connected to the bath. Seven frequencies came back.</p><p><b>01.</b> Move to draw her gaze. Hold the water to see her strain for air. ASCII turns the feed into text. Follow the instruction below the picture to recover a recording.</p><p><b>02.</b> Press SCAN to find an unfinished signal, or use the numbered buttons. A tick marks a recovered recording.</p><p><b>03.</b> Type “mirror”, “rain” or “who are you” in Pipe Chat. Find all seven recordings to open the last transmission.</p><p>This is a fictional feed. The chat runs locally. No real camera or microphone is used.</p>')
+$('#help').onclick=()=>modal('<h2>ROOM 404 • 2003</h2><p>Someone left a modem connected to the bath. Seven frequencies came back.</p><p><b>01.</b> Move to draw her gaze. On 88.8 MHz, drag a hand or foot and let go. ASCII turns the feed into text. Follow the instruction below the picture to recover a recording.</p><p><b>02.</b> Press SCAN to find an unfinished signal, or use the numbered buttons. A tick marks a recovered recording.</p><p><b>03.</b> Type “mirror”, “rain” or “who are you” in Pipe Chat. Find all seven recordings to open the last transmission.</p><p>This is a fictional feed. The chat runs locally. No real camera or microphone is used.</p>')
 function archive(){
  modal('<h2>RECOVERED • '+found.length+' / 7</h2>'+channels.map(([f,n,h,s],i)=>'<p><b>'+n+' / '+f/10+' MHz</b><br>'+(found.includes(i)?s:'[Signal missing]')+'<br><button data-jump="'+i+'">'+(found.includes(i)?'Replay':'Tune in')+'</button></p>').join('')+(found.length===7?'<button id=end>OPEN TRANSMISSION 08</button>':'<p>Collect all seven to unlock the last transmission.</p>'))
  document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{D.close();tune(+b.dataset.jump)})
@@ -186,7 +186,7 @@ function impact(X,Y,size,force){
  }}
 const offset=350,air=[],waves=[]
 let breath=0,period=6,burst=false,side=1,eyeX=330,eyeY=260
-const grain=Int8Array.from({length:65536},()=>R(48)-24),wiggle=new Float32Array(640)
+const grain=Int8Array.from({length:65536},()=>R(31)-15),wiggle=new Float32Array(640)
 const CX=129,CY=111,EX=27,EY=21,MY=36
 // Relief surface in camera space. A small depth buffer keeps the nearer cheek in front during turns.
 const woman=new Image(),depth=new Float32Array(65536),surface=new Uint8Array(65536)
@@ -251,6 +251,218 @@ function ascii(){
  if(v)g.drawImage(glyph,v*8,0,8,10,x,y,8,10)
  }
 }
+// Distances in tub coordinates. z is height above the bottom of the bath.
+const layer=document.createElement('canvas'),brush=layer.getContext('2d',{willReadFrequently:true})
+layer.width=640;layer.height=520
+const joints=[],bones=[],sides=[]
+function joint(x,y,z,r,w=1){
+ let p={x,y,z,r,w,X:x,Y:y,Z:z,tx:x,ty:y,tz:z,k:58,splash:0}
+ joints.push(p);return p
+}
+const length3=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
+function bone(a,b,l=length3(a,b),max=l){bones.push({a,b,l,max})}
+const skull=joint(315,453,51,38,.34),chest=joint(315,516,42,37,.23),hips=joint(316,622,21,36,.19)
+bone(skull,chest,62,66);bone(chest,hips,103,112)
+for(const d of [-1,1]){
+ let s=joint(315+49*d,514,40,19,.38),e=joint(315+106*d,564,37,14)
+ let h=joint(315+149*d,511,76,10),p=joint(316+28*d,621,21,20,.4)
+ let k=joint(316+56*d,682,103,20),a=joint(316+72*d,758,24,12)
+ let foot=joint(a.x+13*d,787,46,10),palm=joint(h.x+d*8,491,83,9)
+ bone(chest,s);bone(s,skull,72,87);bone(s,hips,111,129)
+ bone(s,e,78);bone(e,h,71);bone(h,palm,22);bone(e,palm,78,93)
+ bone(s,h,46,148);bone(chest,e,81,142)
+ bone(hips,p);bone(chest,p,107,120);bone(p,k,105);bone(k,a,112)
+ bone(p,a,78,213);bone(a,foot,37);bone(k,foot,102,140)
+ sides.push({d,s,e,h,p,k,a,foot,palm})
+}
+bone(sides[0].s,sides[1].s,98);bone(sides[0].p,sides[1].p,56)
+bone(sides[0].k,sides[1].k,48,172);bone(sides[0].a,sides[1].a,33,232)
+let simTime=0,heldJoint=null
+const screen=p=>[p.x,p.y-.38*p.z,p.z]
+function grasp(){
+ heldJoint=null
+ if(station!==0&&!S.won)return
+ let best=48
+ for(let {h,palm,foot,a} of sides)for(let p of [palm,h,foot,a]){
+ let dist=hypot(px-p.x,py+offset-p.y+.38*p.z)
+ if(dist<best){best=dist;heldJoint=p}
+ }
+}
+function aim(p,x,y,z,k){p.tx=x;p.ty=y;p.tz=z;p.k=k}
+let knockTime=0
+function knock(t){
+ if(!ctx||muted||ctx.state!=='running'||t<knockTime)return
+ knockTime=t+.58
+ for(let i=0;i<3;i++){
+ let n=ctx.currentTime+i*.058,osc=ctx.createOscillator(),gain=ctx.createGain()
+ osc.frequency.value=[122,239,416][i]+R(14)
+ osc.frequency.exponentialRampToValueAtTime(65+i*68,n+.11)
+ gain.gain.setValueAtTime(.0001,n);gain.gain.exponentialRampToValueAtTime(.084/(i+1),n+.006)
+ gain.gain.exponentialRampToValueAtTime(.0001,n+.19)
+ osc.connect(gain).connect(ctx.destination);osc.start(n);osc.stop(n+.2)
+ }
+}
+function simulate(t,lift){
+ let alarm=clamp(1-(t-startled)/1.3),effort=clamp(lift+alarm*.65)
+ let roll=side*effort*17+7*sin(t*2.8),arch=effort*46
+ aim(skull,316+roll*1.5,466+16*effort,49+arch+7*sin(3*t),118)
+ aim(chest,316+roll,525+7*effort,39+arch*.74,101)
+ aim(hips,317-roll*.42,622+10*sin(t*2),22+arch*.26,83)
+ for(let {d,s,e,h,p,k,a,foot,palm} of sides){
+ let phase=t*3.7+d*1.93,kick=clamp(.18+.58*sin(phase)+effort*.62)
+ let reach=clamp(.23+effort*.77+.33*sin(phase*.74)+alarm*.4)
+ let slip=sin(t*2.42+d*1.76),out=clamp(.48+.51*slip)
+ let sag=clamp((sin(1.56*t+d*1.62)-.1)*1.65)*(1-effort*.54)
+ let handX=316+d*(85+109*out+17*reach+28*sag),handY=526-92*reach+39*sin(phase*.6)+146*sag
+ if(heldJoint===null&&grab!==null&&station===0&&d*(px-316)>0){handX=px;handY=py+offset+37}
+ aim(s,316+roll+d*49,523+d*roll*.52,42+arch*.66+d*roll,100)
+ aim(e,316+d*(107+21*out),569-50*reach,32+reach*32,66)
+ aim(h,handX,handY,52+57*reach,107)
+ aim(palm,handX+d*(5+16*out),handY-19+38*sag,65+56*reach,93)
+ aim(p,317+d*28-roll*.42,622,24,80)
+ aim(k,316+d*(45+32*sin(phase*.54)),699-60*kick,64+58*kick,93)
+ aim(a,316+d*(65+39*sin(phase*.77)),787-62*kick,24+36*kick,85)
+ aim(foot,a.tx+d*(12+7*cos(phase)),a.ty+28,39+29*kick,106)
+ }
+ if(heldJoint&&grab!==null)aim(heldJoint,px,py+offset+39,103,490)
+ const dt=1/60
+ for(let p of joints){
+ let wet=clamp((94-p.z+p.r)/(2*p.r)),drag=.93-.09*wet
+ let vx=(p.x-p.X)*drag,vy=(p.y-p.Y)*drag,vz=(p.z-p.Z)*drag
+ p.X=p.x;p.Y=p.y;p.Z=p.z
+ p.x+=vx+(p.tx-p.x)*p.k*dt*dt
+ p.y+=vy+(p.ty-p.y)*p.k*dt*dt
+ p.z+=vz+((p.tz-p.z)*p.k-810+wet*730)*dt*dt
+ }
+ // Position constraints preserve bone lengths and limit elbow, wrist and knee flexion.
+ for(let pass=0;pass<9;pass++){
+ for(let {a,b,l,max} of bones){
+ let distance=length3(a,b)||.001
+ if(distance>=l&&distance<=max)continue
+ let q=(distance-(distance<l?l:max))/(distance*(a.w+b.w))
+ let x=(b.x-a.x)*q,y=(b.y-a.y)*q,z=(b.z-a.z)*q
+ a.x+=x*a.w;a.y+=y*a.w;a.z+=z*a.w
+ b.x-=x*b.w;b.y-=y*b.w;b.z-=z*b.w
+ }
+ for(let {d,k,e,palm,foot} of sides){
+ k.x=316+d*Math.max(20,d*(k.x-316));e.x=316+d*Math.max(74,d*(e.x-316))
+ foot.x=316+d*Math.max(14,d*(foot.x-316));k.z=Math.max(47,k.z)
+ }
+ for(let p of joints){
+ p.y=Math.min(823-p.r,Math.max(372+p.r,p.y))
+ let width=129+.27*(p.y-370)-p.r
+ p.x=Math.min(316+width,Math.max(316-width,p.x))
+ p.z=Math.max(p.r,Math.min(143,p.z))
+ }
+ }
+ for(let {h,k,foot} of sides)for(let p of [h,k,foot]){
+ let speed=Math.hypot(p.x-p.X,p.y-p.Y,p.z-p.Z)
+ if(t>p.splash&&speed>1.9&&p.z>61){
+ let [x,y]=screen(p);if(Math.abs(p.x-316)>121+.27*(p.y-370)-p.r||p.z>92&&speed>4)knock(t)
+ impact(x,y-offset,4,Math.min(48,7*speed))
+ if(p.z>80&&speed>4.3)waves.push([x,y,t])
+ p.splash=t+.29
+ }
+ }
+}
+function pathD(pts,fill,stroke,width){
+ const b=brush;b.beginPath();b.moveTo(...pts[0])
+ for(let j=1;j<pts.length;j++)b.lineTo(...pts[j])
+ if(fill){b.closePath();b.fillStyle=fill;b.fill()}
+ if(stroke){b.strokeStyle=stroke;b.lineWidth=width;b.stroke()}
+}
+function segment(P,Q,r,u,cloth=false){
+ const b=brush,[x,y,z]=P,[X,Y,Z]=Q,L=hypot(X-x,Y-y)||1
+ b.save();b.translate(x,y);b.rotate(Math.atan2(Y-y,X-x))
+ const m=Math.max(r,u),grad=b.createLinearGradient(0,-m,0,m),v=clamp((z+Z)/220)
+ let top=cloth?51+v*46:106+v*107
+ for(let [stop,l] of [[0,.18],[.14,.58],[.35,1],[.6,.68],[.89,.23],[1,.12]]){
+ let a=Math.round(top*l);grad.addColorStop(stop,'rgb('+a+','+a+','+a+')')
+ }
+ b.fillStyle=grad;b.beginPath();b.arc(0,0,r,Math.PI/2,Math.PI*1.5)
+ b.quadraticCurveTo(L*.45,-r*1.19,L,-u);b.arc(L,0,u,-Math.PI*.5,Math.PI*.5)
+ b.quadraticCurveTo(L*.47,r*1.12,0,r);b.fill()
+ b.clip()
+ if(cloth)for(let i=0;i<L;i+=4){
+ let a=i+r*.35*sin(i*5)
+ pathD([[a,-r],[i+7,-3],[i-1,u]],null,'#0006',2)
+ pathD([[a+1,-r],[i+8,-3],[i,u]],null,'#fff2',1)
+ }
+ else if(r>6)pathD([[0,-r*.4],[L*.31,-r*.33],[L*.63,-u*.6],[L,-u*.26]],null,'#2224',1.3)
+ b.restore()
+}
+function extremity(A,B,d,t,foot){
+ let [x,y,z]=A,[X,Y,Z]=B,theta=Math.atan2(Y-y,X-x)
+ let curl=.5+.45*sin(4*t+d)+(grab!==null?.48:0)
+ const loc=(a,b)=>[X+a*cos(theta)-b*sin(theta),Y+a*sin(theta)+b*cos(theta),Z]
+ segment(A,B,foot?12:10,foot?12:11)
+ for(let i=0;i<5;i++){
+ let width=foot?3.3-i*.26:2.75-i*.11
+ let off=(i-2)*4.45*d*(foot?1:-1),spread=(i-2)*d*(foot?.8:3.4-curl)
+ let l=foot?10-i:([16,26,30,26,19][i])*(1-.28*curl)
+ let a=loc(!i&&!foot?-10:0,off),b=loc(l*.55,off+spread),c=loc(l,off+spread*1.7+curl*d*2)
+ segment(a,b,width*1.15,width);segment(b,c,width,width*.72)
+ }
+}
+function dress(t){
+ let [x,y,z]=screen(chest),[u,v,w]=screen(hips),b=brush
+ let [l,r]=sides.map(q=>screen(q.s))
+ let hem=sides.map(q=>{let [x,y]=screen(q.k);return [x,Math.max(y+12,v+32)]})
+ let gradient=b.createLinearGradient(x-54,y,x+54,y)
+ ;['#141414','#777','#262626','#505050','#171717','#484848','#111'].forEach((c,i)=>gradient.addColorStop(i/6,c))
+ b.save()
+ let edge=[l,[x,y-19],r,[u+35,v-37],[u+56,v+8]]
+ for(let i=0;i<=32;i++){
+ let m=i/32
+ edge.push([hem[1][0]+23-(hem[1][0]-hem[0][0]+46)*m,hem[1][1]*(1-m)+hem[0][1]*m+6+16*sin(m*Math.PI)+6*sin(i*2+t)])
+ }
+ edge.push([u-50,v+6],[u-33,v-42])
+ pathD(edge,gradient);b.clip()
+ for(let i=-17;i<=17;i++){
+ let xx=x+i*3,xd=u+i*4+8*sin(i+t)
+ let pts=[[xx,y-22],[xx+sin(i)*12,y+28],[u+i*2,v-29],[xd,v+12],[xd+11*sin(i),v+91]]
+ pathD(pts,null,'#0008',3)
+ pathD(pts.map(([x,y])=>[x+2,y]),null,'#ddd3',1)
+ }
+ for(let i=0;i<8;i++){
+ b.fillStyle='#c6c6c6';b.beginPath();b.arc(x+(u-x)*i/8,y+8+i*9,1.5,0,7);b.fill()
+ }
+ b.restore()
+}
+function renderBody(t,lift){
+ if(!simTime||t-simTime>.24||t<simTime)simTime=t-.1
+ while(simTime<t){simTime+=1/60;simulate(simTime,lift)}
+ let b=brush;b.setTransform(1,0,0,1,0,-310);b.clearRect(0,310,640,520)
+ b.lineCap='round'
+ const pos=screen
+ for(let {p,k,a,foot,d} of sides){
+ segment(pos(p),pos(k),28,22,true)
+ }
+ segment(pos(chest),pos(skull),20,18)
+ dress(t)
+ for(let {p,k,a,foot,d} of sides){
+ let K=pos(k),A=pos(a),calf=K.map((v,i)=>v*.67+A[i]*.33)
+ segment(K,A,17,9)
+ let wrap=K.map((v,i)=>v*.72+A[i]*.28)
+ segment(K,wrap,21,18,true)
+ extremity(pos(a),pos(foot),d,t,true)
+ }
+ let [nx,ny]=screen(skull)
+ for(let d of [-1,1])for(let i=0;i<21;i++){
+ let sx=nx+d*(18+i*.82),sy=ny-21
+ b.strokeStyle=i%6?'#0b0b0bc4':'#58585899';b.lineWidth=1.1+i%4
+ b.beginPath();b.moveTo(sx,sy);b.bezierCurveTo(sx+d*(23+i),sy+28,sx+d*(6+15*sin(i*.68+t)),ny+63,sx+d*(19+25*sin(i*.27+t)),ny+75+i*2);b.stroke()
+ }
+ for(let {s,e,h,palm,d} of sides){
+ let S=pos(s),E=pos(e),H=pos(h),M=pos(palm)
+ segment(S,E,19,12,true);segment(E,H,12,6.5)
+ let cuff=E.map((v,i)=>v*.77+H[i]*.23)
+ segment(E,cuff,13,12,true)
+ extremity(H,M,d,t,false)
+ }
+ return b.getImageData(0,0,640,520).data
+}
+
 function water(t){
  const {min,max,sin,cos}=Math,seed=R(65536)
  for(let x=0;x<640;x++)wiggle[x]=sin(x*.06+t*4)*.8
@@ -258,8 +470,8 @@ function water(t){
  if(t-breath>period){breath=t;period=4.7+Math.random()*2.7;burst=false;side=R(2)?1:-1}
  let u=(t-breath)/period
  const rush=Math.exp(-(((u-.32)/.135)**2)),second=Math.exp(-(((u-.59)/.095)**2)),lift=rush+.71*second
- const struggle=lift*(1+.08*sin(26*t)),mx=side*lift*24+7*sin(t*3.6)*struggle,my=22-82*struggle+7*sin(2*t)
- const turn=side*.19*lift+.065*sin(4*t),z=1.02-.26*lift,face=portrait(t,lift,mx,my,turn)
+ const body=renderBody(t,lift),[hx,hy,hz]=screen(skull),mx=hx-300,my=hy-628
+ const turn=(skull.x-chest.x)*.014+side*.12*lift+.067*sin(4*t),z=1.73-.0041*hz,face=portrait(t,lift,mx,my,turn)
  eyeX=300+mx+(EX*cos(turn)+EY*sin(turn))/z;eyeY=628-offset+my+(EX*sin(turn)-EY*cos(turn))/z
  if(u>.25&&!burst||u>.54&&burst===1){
  burst=burst?2:1
@@ -271,17 +483,17 @@ function water(t){
  if(t>nextdrop){impact(320,42,5,110);nextdrop=t+1+Math.random()*1.9;if(ctx&&R(4)===0)ping()}
  if(mode[0])for(let j=0;j<2;j++)impact(130+R(400),60+R(370),3,75)
  const C=cos(turn),T=sin(turn)
- for(let y=0;y<920;y++){
+ for(let y=0;y<920;y+=2){
  let q=chaos?sin(y*.10+t*4)*3:0,noise=snow?R(65)-32:0,row=R(7)-3,ripple=sin(y*.19+3*t)*(.7+lift*1.8)
  let v=y-offset,w=min(1,v/38,(464-v)/24)
- for(let x=0;x<640;x++){
+ for(let x=0;x<640;x+=2){
  let X=x+q+noise,Y=y,light=0
  if(v>=2&&w>0&&x>2&&x<638){
  let i=(x>>1)+(v>>1)*W
  if(!(x%2||v%2))b[i]=((a[i-1]+a[i+1]+a[i-W]+a[i+W])*.5-b[i])*.969
  let dx=a[i-1]-a[i+1],dy=a[i-W]-a[i+W],h=x-310
  let wet=w*min(1,max(0,(157+v*.22-Math.abs(h))/38))
- X+=wet*(dx*.19+ripple);Y+=wet*(dy*.19+wiggle[x])
+ X+=wet*(dx*.14+ripple);Y+=wet*(dy*.14+wiggle[x])
  light=wet*(dx+dy)*.22
  if(swirl>0){let m=v-269,r=4*swirl/(1+(h*h+m*m)*.00008)
  X+=wet*(h*(cos(r)-1)-m*sin(r));Y+=wet*(m*(cos(r)-1)+h*sin(r))}
@@ -291,17 +503,28 @@ function water(t){
  let j=max(0,min(639,X|0))+640*max(0,min(919,Y|0))
  let lum=src[j]&255
  // Fade the original reflection into the deep water behind the head.
+ let pool=(X-315)**2/17600+(Y-457)**2/16300
+ if(pool<1.8)lum+=(24+.22*lum-lum)*min(1,(1.8-pool)*.94)
  let k=(X-302)**2/8000+(Y-628)**2/10800
  if(k<1.65)lum+=(30+.11*lum-lum)*min(1,(1.65-k)*1.25)
+ if(j>=310*640&&j<830*640){
+ let u4=(j-310*640)*4,alpha=body[u4+3]/255
+ if(alpha>0){
+ let reflection=(src[j]&255),veil=.83-.12*cos(Y*.27+3*t+X*.017)
+ lum+=(body[u4]*.91+6-lum)*alpha*veil
+ lum+=alpha*(reflection-98)*.066
+ }
+ }
  if(fx>1&&fx<254&&fy>1&&fy<254){
  let idx=fx+fy*256,A=fx-128,B=fy-128
- let alpha=min(1,max(0,(1-A*A/15400-B*B/15900)*2.15),max(0,(814-Y)/70),max(0,(Y-367)/60))
+ let alpha=min(1,max(0,(1-A*A/11900-B*B/13500)*2.15),max(0,(814-Y)/70),max(0,(Y-343)/30))
  let value=(face[idx]*2+face[idx+1]+face[idx-1]+face[idx-256]+face[idx+256])/6
  let film=src[(x+((Y|0)%88+384)*640)]&255
- lum+=((value*(.69+lift*.19)+13+film*.085+row*.9)-lum)*alpha*(.47+.49*min(1,value/64))
+ lum+=((value*(.83+lift*.21)+13+film*.085+row*.9)-lum)*alpha*(.71+.27*min(1,value/64))
  }
  let gray=max(0,min(255,(lum-116)*1.14+106+light+row+grain[(seed+x+y*640)&65535]))|0
- out[y*640+x]=0xff000000|gray*65793
+ let dest=y*640+x
+ out[dest]=out[dest+1]=out[dest+640]=out[dest+641]=0xff000000|gray*65793
  }}
  ;[a,b]=[b,a];g.putImageData(front,0,0)
  smallFeed.drawImage(c,0,0,310,446)
@@ -314,7 +537,7 @@ function water(t){
  for(let k=0;k<3;k++){
  let r=age*161-k*19
  if(r<5)continue
- g.beginPath();g.ellipse(x,y,r,r*.51,0,0,7);g.strokeStyle='rgba(255,255,255,'+(.32*(1-age/1.5))+')';g.lineWidth=2;g.stroke()
+ g.beginPath();g.ellipse(x,y,r,r*.51,0,0,7);g.strokeStyle='rgba(255,255,255,'+(.16*(1-age/1.5))+')';g.lineWidth=2;g.stroke()
  }}
  for(let i=air.length-1;i>=0;i--){
  let [x,y,start,s,r]=air[i],age=t-start
@@ -386,7 +609,7 @@ function move(t){
 function touch(t){
  if(ending){tune(0);return}
  startled=t;look=t;impact(px,py,9,230);ping()
- if(S.won){if(found.length===7)finish();return}
+ if(S.won){if(found.length===7&&!heldJoint)finish();return}
  if(station===0){$('#progress').textContent=(++S.n)+'/3';if(S.n===3)win()}
  if(station===3&&t-S.at>=3.28){let j=Math.round((px-165)/155)
  if(j>=0&&j<3&&Math.abs(py-351)<75){
@@ -397,9 +620,9 @@ function touch(t){
  if(station===5){if(Math.abs(echo(t)-115)<24)win();else popup('Listen for the overlap…',680)}
  move(t)
 }
-c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);grab=e.pointerId;point(e);if(station===2&&hypot(px-eyeX,py-eyeY)<58)S.since=now();touch(now())}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);grab=e.pointerId;point(e);grasp();if(station===2&&hypot(px-eyeX,py-eyeY)<58)S.since=now();touch(now())}
 c.onpointermove=e=>{point(e);if(e.pointerId===grab){impact(px,py,5,135);move(now())}}
-c.onlostpointercapture=()=>{if(station===2&&now()-S.since>=2)win();S.since=null;grab=null;S.angle=null}
+c.onlostpointercapture=()=>{if(station===2&&now()-S.since>=2)win();heldJoint=null;S.since=null;grab=null;S.angle=null}
 c.onkeydown=e=>{if(e.key==='Enter'){px=320;py=250;touch(now())}}
 for(let j=0;j<13;j++)eq.append(document.createElement('i'))
 function draw(){
