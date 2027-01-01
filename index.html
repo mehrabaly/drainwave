@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DRAINWAVE // Room 404</title>
+<style>
+@font-face{font-family:Orbit;src:url(orbit.woff2);font-display:swap}
+*{box-sizing:border-box}
+:root{--aqua:#52fff5;--pink:#ff48c7;--silver:linear-gradient(#fff,#b8c4e5 20%,#8a92bf 47%,#dce5fd 75%,#9299bc);--ink:#100831}
+body{margin:0;background:radial-gradient(ellipse at 80% 50%,#55047988,transparent 58%),radial-gradient(ellipse at 15% 22%,#193dc37a,transparent 55%),#070326;color:white;font:bold 14px Verdana,Arial,sans-serif;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;overflow-x:hidden}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(#c3dfff 1px,transparent 1.4px) 17px 32px/139px 83px,radial-gradient(#7e7bcb 1px,transparent 1.4px) 11px 0/71px 67px;z-index:-2}
+#floor{position:fixed;inset:38% -90% -50%;z-index:-1;transform:perspective(230px) rotateX(61deg);background:linear-gradient(#aa50f855 1px,transparent 1px),linear-gradient(90deg,#825cff66 1px,transparent 1px);background-size:62px 45px;mask-image:linear-gradient(transparent,#000 56%);pointer-events:none}
+main{width:min(94vw,121vh,1130px);padding:18px 0}
+header,nav,.row,footer,.display,.strip,.tools,.task,.logo,.presets{display:flex;align-items:center;justify-content:space-between}
+header{padding:0 3px 17px;gap:16px}
+.logo{position:relative;gap:12px}
+h1{margin:0;font:clamp(30px,4.3vw,62px)/1.2 Orbit,'Arial Black',sans-serif;letter-spacing:-.06em;transform:skew(-13deg);background:linear-gradient(#fff 13%,#a9fbff 32%,#7385e7 46%,#100859 49%,white 53%,#c4cfff 68%,#7e85d9 82%);background-clip:text;color:transparent;-webkit-text-stroke:1px #d6faff;filter:drop-shadow(2px 4px #492386) drop-shadow(0 0 11px #3537e1)}
+svg{width:clamp(44px,6vw,87px);overflow:visible;filter:drop-shadow(0 0 9px #00eaff91)}
+.logo:after{content:'✦';position:absolute;right:-.72em;top:-.22em;font-size:28px;color:white;text-shadow:0 0 6px cyan}
+button,input{font:inherit}button{cursor:pointer;border:1px solid #26214b;background:var(--silver);color:var(--ink);padding:9px 13px;box-shadow:inset 1px 1px #fff,inset -1px -2px #5e618a,0 2px 1px #0008;border-radius:7px;touch-action:manipulation}
+button:hover{filter:brightness(1.18)}button:active{transform:translateY(2px)}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #fff500;outline-offset:2px}
+nav{gap:9px}nav button,.pill{border-radius:30px;font:bold 13px monospace;color:white;background:linear-gradient(#56539b,#1c1a55 48%,#0a0836 51%,#252263);border:1px solid #898bde;box-shadow:inset 0 1px #dedfffa8,0 2px 6px #0006}
+#sound{color:var(--aqua)}
+.frame{border-radius:22px;border:2px solid #090426;background:linear-gradient(130deg,#ffffff,#8895c8 21%,#d6dbfd 42%,#7a7eb0 70%,#ebf6ff);box-shadow:inset 2px 3px 2px white,inset -3px -4px 2px #565680,0 0 0 1px #d6e7ff,0 14px 40px #000a;padding:12px}
+section{display:grid;grid-template-columns:minmax(0,1.91fr) minmax(278px,1fr);gap:12px;align-items:stretch}
+#monitor,aside{min-width:0}
+#monitor{background:#0a0626;border-radius:13px;overflow:hidden;border:3px solid #262050;box-shadow:1px 2px #fff;display:flex;flex-direction:column;justify-content:center}
+.strip{padding:9px 13px;font: bold 13px monospace;letter-spacing:1px;background:linear-gradient(#302873,#100d36);color:#d2d8ff}
+.live{color:#ff58b3}.live:before{content:'';display:inline-block;background:#ff2797;box-shadow:0 0 9px #ff27ba;width:9px;height:9px;margin-right:7px;border-radius:50%}
+#stage{position:relative;isolation:isolate;flex:1;display:grid;place-items:center;background:#000}
+#stage:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 3px,#02032622 3px 4px);box-shadow:inset 0 0 25px #0007}
+canvas{width:100%;display:block;touch-action:none;cursor:crosshair;aspect-ratio:4/3;user-select:none}
+#message{position:absolute;top:7%;max-width:90%;background:#080525ee;box-shadow:0 0 18px #ff31877d;border:1px solid var(--pink);color:white;padding:10px 14px;z-index:3;font: bold 14px monospace;text-align:center;pointer-events:none}
+.task{background:#120d37;border-top:1px solid #6862aa;color:white;min-height:54px;padding:8px 14px;gap:10px;font:bold 15px/1.35 monospace}
+.task span:first-child{color:var(--aqua);font-size:22px}
+#hint{flex:1}#progress{color:var(--pink);white-space:nowrap}
+aside{display:flex;flex-direction:column;gap:11px}
+.box{background:#a6afd5;border:1px solid #4e5478;border-radius:11px;box-shadow:0 2px #fff8,inset 1px 1px #e4eaff;padding:9px;color:var(--ink);min-width:0}
+h2{font:bold 13px Verdana,Arial;letter-spacing:1.3px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+h2:after{content:'';flex:1;margin-left:9px;height:5px;border-block:1px solid #606a98;background:#dce6ff}
+#lcd{color:var(--aqua);background:repeating-linear-gradient(#0c0923 0 2px,#151136 2px 3px);border:3px inset #828bba;border-radius:7px;padding:10px;box-shadow:0 1px #e8ebff}
+#freq{font:clamp(25px,3vw,40px)/1 Orbit,monospace;text-shadow:0 0 9px #00efdf88;letter-spacing:1px}
+small{font:bold 12px monospace}#band{font:bold 14px monospace;color:#f88ad8;text-transform:uppercase;margin-top:9px;letter-spacing:1px}
+#eq{display:flex;align-items:end;gap:2px;height:37px}#eq i{background:repeating-linear-gradient(to top,#72ffe5 0 3px,transparent 3px 4px);width:4px;box-shadow:0 -3px var(--pink)}
+input[type=range]{width:100%;margin:10px 0 0;accent-color:#db0e94;cursor:ew-resize}
+.row{gap:7px;margin-top:8px}.row button{flex:1;padding:8px 0;font:bold 14px monospace}
+#seek{flex:2;background:linear-gradient(#fff2fc,#ff89da 27%,#ff39af 63%,#ea299c);color:#24092c;box-shadow:inset 1px 1px white,inset -1px -2px #9d166e}
+.tools{gap:5px}.tools button{padding:9px 0;font:bold 12px monospace;flex:1}
+.tools button.selected{background:#191449;color:cyan;box-shadow:inset 2px 2px #04031b}
+#chat{display:flex;flex-direction:column;flex:1;min-height:153px}
+#log{flex:1;position:relative;background:#110b31;border:2px inset #777ba3;color:white;font:14px/1.38 monospace;min-height:88px}
+#lines{position:absolute;inset:0;overflow:auto;padding:8px;overflow-wrap:anywhere;scrollbar-width:thin}
+#lines div{margin-bottom:5px}#lines b{color:#ff69ce}#lines .you{color:#64fce3}
+form{display:flex;gap:5px;margin-top:6px}form input{width:0;flex:1;border:2px inset #a1a5bf;background:#f6f5ff;padding:6px;font:14px monospace}form button{padding:6px 11px}
+footer{gap:14px;background:linear-gradient(#171343,#0c0930);border:1px solid #6359bb;border-radius:12px;margin-top:15px;padding:10px 15px;color:#c9c8ff;font:bold 14px monospace}
+#count{color:var(--aqua)}.presets{gap:8px;flex:1;max-width:570px}
+.presets button{width:100%;padding:6px 2px;color:#d9d8ff;background:#24204b;box-shadow:inset 0 1px #635d8b;border-color:#635d8b;font:bold 14px monospace}
+.presets button.got{color:#60ffd8;border-color:#00caab}.presets button.here{background:#ff59c0;color:#100929;border-color:#fff}
+#vault{color:#fc84d6;padding:8px 12px}
+dialog{background:#100c31;border:2px solid #87faff;color:#fff;width:min(92vw,480px);padding:23px;max-height:85svh;border-radius:14px;box-shadow:0 0 60px #7f0ebe88;line-height:1.6}
+dialog::backdrop{background:#03001ed9}dialog h2{color:var(--aqua);font-size:17px}dialog p{font:16px/1.45 monospace}dialog b{color:#ff71dc}dialog button{margin:5px 5px 0 0}
+#modal button{font: bold 13px monospace}
+[hidden]{display:none!important}
+@media(max-width:950px){main{width:96vw}section{grid-template-columns:minmax(0,1.55fr) minmax(254px,1fr);gap:8px}.frame{padding:8px}.box{padding:7px}aside{gap:8px}footer{gap:8px}.presets{gap:4px}#eq i{width:3px}}
+@media(max-width:740px){main{width:min(96vw,550px);padding:10px 0}section{display:block}header{gap:4px;padding-bottom:10px}nav{gap:4px}nav button{padding:7px 8px;font-size:10px}svg{width:32px}.logo{gap:6px}.logo:after{display:none}h1{font-size:clamp(19px,5.6vw,31px);-webkit-text-stroke:.55px #c7f7ff}.strip{font-size:10px;padding:6px}.task{font-size:13px;padding:6px 9px;min-height:44px}aside{margin-top:9px;display:grid;grid-template-columns:1fr 35%;gap:7px}#chat{grid-column:1/-1;min-height:166px}.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tools button{font-size:11px;height:53px}h2{font-size:10px;letter-spacing:.6px;margin-bottom:5px}#lcd{padding:6px}#eq{height:24px;gap:1px}#eq i{width:2px}#freq{font-size:21px}#band{font-size:12px;margin-top:6px}#seek{font-size:12px}.row button{padding:5px 0}.row{margin-top:3px}input[type=range]{margin-top:6px}footer{flex-wrap:wrap;margin-top:9px;padding:8px 11px}.presets{order:3;flex-basis:100%}form input{font-size:16px}#message{font-size:12px}.frame{border-radius:15px}#sound{letter-spacing:-.5px}}
+</style>
+<div id=floor></div>
+<main>
+<header><div class=logo>
+<svg viewBox="0 0 90 72" fill="none" stroke="#6cfff7" stroke-width="4"><g transform="rotate(-17 45 36)"><ellipse cx="45" cy="35" rx="42" ry="19"/><ellipse cx="45" cy="35" rx="31" ry="12" stroke="#ff62d7"/><path d="M4 36Q26 57 39 66L52 67Q66 51 86 39M16 44Q47 63 78 44" stroke-width="3"/><ellipse cx="45" cy="35" rx="15" ry="5" fill="#fff" stroke="white"/></g><path fill="white" stroke="none" d="M65 0L68 12 80 15 68 18 65 31 62 18 50 15 62 12Z"/></svg>
+<h1>DRAINWAVE</h1></div>
+<nav><button id=sound aria-pressed=true>♪ SOUND ON</button><button id=help>HELP ?</button></nav></header>
+<div class=frame>
+<section>
+<div id=monitor>
+<div class=strip><span class=live>LIVE</span><span>CAM_01 &nbsp; / &nbsp; ROOM 404</span><span id=time>00:00:00</span></div>
+<div id=stage><canvas width=640 height=480 tabindex=0 aria-label="Interactive bathwater. Tap or drag to disturb the water."></canvas><div id=message hidden></div></div>
+<div class=task aria-live=polite><span>»</span><span id=hint></span><span id=progress></span></div>
+</div>
+<aside>
+<div class=box><h2>01 / SIGNAL TUNER</h2>
+<div id=lcd><div class=display><div><span id=freq>88.8</span> <small>MHz</small></div><div id=eq></div></div><div id=band></div></div>
+<input type=range min=875 max=1080 value=888 aria-label="Tune frequency">
+<div class=row><button id=prev aria-label="Previous frequency">◀◀</button><button id=seek>⟡ SCAN</button><button id=next aria-label="Next frequency">▶▶</button></div></div>
+<div class=box><h2>02 / BATH FX</h2><div class=tools><button id=rain>RAIN</button><button id=heat>HEAT</button><button id=trip>TRIP</button><button id=flush>DRAIN</button></div></div>
+<div class=box id=chat><h2>03 / PIPE CHAT</h2><div id=log role=log><div id=lines></div></div>
+<form><input id=txt placeholder="Talk to the drain…" aria-label="Message the drain" maxlength=110 autocomplete=off><button>Send</button></form></div>
+</aside>
+</section>
+</div>
+<footer><span>RECORDINGS <span id=count>0/7</span></span><div class=presets></div><button id=vault class=pill>ARCHIVE ↗</button></footer>
+</main>
+<dialog><div id=modal></div><button id=close>Close</button></dialog>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d',{alpha:false}),pic=new Image(),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],{sin,cos,hypot}=Math,now=()=>performance.now()/1000
+const dial=$('input[type=range]'),D=$('dialog'),eq=$('#eq'),bar=$('.presets')
+const channels=[
+[888,'First contact','Tap the water three times.','I heard three knocks. I live on the top floor. They came from above.'],
+[912,'Foam colony','Pop the six drifting bubbles.','There was a small room inside each bubble. In one of them I was still asleep.'],
+[946,'Blind spot','Hold on the glowing eye for 2 seconds.','Someone scratched out my eyes on the hotel register. I could see better after that.'],
+[975,'Plumbing code','Watch the lights. Repeat their order.','Left. Right. Middle. The taps turned in the same order at every address I ever lived at.'],
+[1003,'The undertow','Trace a circle around the mask.','All the water in the building was circling the same point. It was the place where my mouth used to be.'],
+[1037,'Echo chamber','Tap when the two rings meet.','A voice came back through the overflow. It asked if I was finished wearing its face.'],
+[1066,'Low tide','Open the drain. Then catch the key.','I found the key to Room 404 inside the drain. The number was engraved on both sides.']]
+const secret=['The elevator opened on a bathroom.','Someone is typing from the overflow.','Your reflection has gone downstairs.','If you see another cursor, stop.','The taps are warm again.','Room service left a wet envelope.','Do you remember turning the camera on?','The pipes remember your footsteps.','A guest checked in under your shadow.','The water bill came in minutes, not gallons.','We unplugged the mirror last week.','Please keep the drain open after midnight.','The face is a rental.','You sound different underwater.','The tiles are softer on this side.','Nobody built a fourth floor.','There is a dry patch in the shape of tomorrow.','I heard the wallpaper breathe.','The plug is on the wrong side of the bath.','It only rains in here.']
+let bag=[],found=[],muted=false,ctx,station=0,S,mode=[false,false,false],grab=null,px=320,py=245,clock=now(),last=0,warning,sweep,drain=-10,nextdrop=3,distort=0,ending=false
+try{found=JSON.parse(localStorage.drainRecords||'[]');muted=localStorage.drainMute==='1'}catch{}
+function fresh(){if(!bag.length)bag=secret.slice();return bag.splice(R(bag.length),1)[0]}
+function log(who,s){
+ let div=document.createElement('div'),b=document.createElement('b');b.textContent=who+'> ';if(who==='you')b.className='you';div.append(b,document.createTextNode(s));let lines=$('#lines');lines.append(div);if(lines.children.length>60)lines.firstElementChild.remove();lines.scrollTop=lines.scrollHeight
+}
+function ping(kind=0){
+ if(muted||!window.AudioContext)return
+ ctx??=new AudioContext();ctx.resume()
+ let t=ctx.currentTime,f=[220+R(240),78+R(60),600+R(250),115+R(50)][kind]
+ for(let i=0;i<3;i++){
+ let o=ctx.createOscillator(),a=ctx.createGain(),u=t+i*.113,d=kind===1?.65:.235
+ o.type=kind===3?'triangle':'sine';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*(kind===1?.42:kind===3?3.2:1.7),u+d*.45)
+ a.gain.setValueAtTime(.0001,u);a.gain.exponentialRampToValueAtTime(.065/(i*3+1),u+.012);a.gain.exponentialRampToValueAtTime(.0001,u+d)
+ o.connect(a).connect(ctx.destination);o.start(u);o.stop(u+d)
+ }
+}
+function audioUI(){$('#sound').textContent=muted?'♪ MUTED':'♪ SOUND ON';$('#sound').setAttribute('aria-pressed',!muted)}
+$('#sound').onclick=()=>{muted=!muted;audioUI();if(muted)ctx?.suspend();else ping();try{localStorage.drainMute=muted?1:0}catch{}}
+function popup(s,ms=1950){clearTimeout(warning);$('#message').textContent=s;$('#message').hidden=false;warning=setTimeout(()=>$('#message').hidden=true,ms)}
+function modal(html){$('#modal').innerHTML=html;if(!D.open)D.showModal();D.scrollTop=0}
+$('#close').onclick=()=>D.close()
+$('#help').onclick=()=>modal('<h2>ROOM 404 • 2003</h2><p>Someone left a modem connected to the bath. Seven frequencies came back.</p><p><b>01.</b> Drag through the water. Follow the instruction below the picture to recover a recording.</p><p><b>02.</b> Press SCAN to find an unfinished signal, or use the numbered buttons. Teal means recovered.</p><p><b>03.</b> Type “mirror”, “rain” or “who are you” in Pipe Chat. Find all seven recordings to open the last transmission.</p><p>This is a fictional feed. The chat runs locally. No real camera or microphone is used.</p>')
+function archive(){
+ modal('<h2>RECOVERED • '+found.length+' / 7</h2>'+channels.map(([f,n,h,s],i)=>'<p><b>'+n+' / '+f/10+' MHz</b><br>'+(found.includes(i)?s:'[Signal missing]')+'<br><button data-jump="'+i+'">'+(found.includes(i)?'Replay':'Tune in')+'</button></p>').join('')+(found.length===7?'<button id=end>OPEN TRANSMISSION 08</button>':'<p>Collect all seven to unlock the last transmission.</p>'))
+ document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{D.close();tune(+b.dataset.jump)})
+ if($('#end'))$('#end').onclick=()=>{D.close();finish()}
+}
+$('#vault').onclick=archive
+function finish(){
+ ending=true;filter();ping(1);popup('CAM_02 // THE OTHER SIDE',4000);log('404','That face in the bath? It was the part of you that stayed here.');$('#hint').textContent='Tap the reflection to come back.';$('#progress').textContent=''
+}
+function update(){
+ $('#count').textContent=found.length+'/7'
+ Array.from(bar.children).forEach((b,i)=>{b.className=(found.includes(i)?'got ':'')+(station===i?'here':'');b.textContent=(found.includes(i)?'✓':'0')+(i+1)})
+ if(found.length===7)$("#vault").textContent='08 UNLOCKED'
+}
+function win(){
+ if(S.won||station<0)return
+ S.won=true;ping(3);impact(320,275,18,420);if(!found.includes(station))found.push(station)
+ try{localStorage.drainRecords=JSON.stringify(found)}catch{}
+ update();popup('✦ RECORDING 0'+(station+1)+' RECOVERED');log('tape_0'+(station+1),channels[station][3])
+ $('#hint').textContent=found.length===7?'Open the archive for transmission 08.':'Recovered. Press SCAN for the next signal.';$('#progress').textContent='✓'
+}
+function tune(i,play=true,manual=false){
+ station=i;ending=false;filter();grab=null;drain=-10;$('#message').hidden=true;clearTimeout(warning)
+ S={n:0,won:false,at:now(),angle:null,spin:0,hold:0,seq:[R(3),R(3),R(3),R(3)],dots:Array.from({length:6},(_,j)=>j)}
+ if(i>=0&&!manual)dial.value=channels[i][0]
+ $('#freq').textContent=(dial.value/10).toFixed(1)
+ $('#band').textContent=i<0?'// NO CARRIER':'0'+(i+1)+' / '+channels[i][1]
+ $('#hint').textContent=i<0?'Static only. Press SCAN to lock on.':channels[i][2]
+ $('#progress').textContent=i===0?'0/3':i===1?'0/6':''
+ if(play){ping(1);distort=now()+.25}
+ update()
+}
+channels.forEach(([f,n],i)=>{let b=document.createElement('button');b.title=n;b.onclick=()=>tune(i);bar.append(b)})
+dial.oninput=()=>{let j=channels.findIndex(([f])=>Math.abs(f-dial.value)<=2);tune(j,false,true)}
+dial.onchange=()=>{if(station>=0)tune(station);else ping(1)}
+$('#prev').onclick=()=>tune(station<0?6:(station+6)%7)
+$('#next').onclick=()=>tune((station+1)%7)
+$('#seek').onclick=()=>{let j=(station+1)%7;for(let a=0;a<7;a++){if(!found.includes(j)||found.length===7)break;j=(j+1)%7}tune(j);distort=now()+.42}
+function filter(){
+ c.style.filter=(mode[1]?'sepia(1) saturate(8) hue-rotate(297deg) contrast(1.4) ':'')+(mode[2]?'hue-rotate(110deg) saturate(2) invert(.16) ':'')+(ending?'invert(1)':'')
+}
+;['rain','heat','trip'].forEach((s,i)=>$('#'+s).onclick=()=>{mode[i]=!mode[i];$('#'+s).classList.toggle('selected',mode[i]);filter();ping(i+1);impact(px,py,10,260)})
+$('#flush').onclick=()=>{drain=now();ping(1);impact(320,265,28,520);if(station!==6)log('drain',fresh())}
+$('form').onsubmit=e=>{
+ e.preventDefault();let s=$('#txt').value.trim();if(!s)return
+ $('#txt').value='';log('you',s);ping()
+ let reply=fresh()
+ if(/mirror|reflection/i.test(s)){reply=Array.from(s).reverse().join('')+' ... that is how I read you.';$('#trip').click()}
+ if(/rain|water/i.test(s)){if(!mode[0])$('#rain').click();reply='I can hear it on the inside of the ceiling.'}
+ if(/who|name/i.test(s))reply=pick(['The previous tenant.','I used to be the room next door.','A voice you left in a glass of water.'])
+ if(/help|hint/i.test(s))reply=station>=0?channels[station][2]:'Use SCAN.'
+ if(/key|unlock/i.test(s))reply='Tune to 106.6. Drain the tub and catch what floats up.'
+ if(/hello|hey|hi\b/i.test(s))reply='Hello from '+$('#freq').textContent+' MHz. '+fresh()
+ setTimeout(()=>{log('drain',reply);ping(2);impact(320,250,12,230)},460+R(420))
+}
+const W=320,H=240,front=g.createImageData(640,480),out=new Uint32Array(front.data.buffer)
+let a=new Float32Array(W*H),b=a.slice(),src,started=false
+function impact(X,Y,size,force){
+ let x=X/2|0,y=Y/2|0
+ for(let j=Math.max(1,y-size);j<Math.min(y+size,H-1);j++)for(let i=Math.max(1,x-size);i<Math.min(W-1,x+size);i++){
+ let d=(i-x)**2+(j-y)**2
+ if(d<size*size)a[j*W+i]+=force*(1-d/size**2)
+ }}
+function water(t){
+ let swirl=Math.max(0,1-(t-drain)/3),chaos=mode[2],snow=station<0||t<distort,mirror=ending
+ if(t>nextdrop){impact(320,145,5,115);nextdrop=t+1+Math.random()*1.9;if(ctx&&R(4)===0)ping()}
+ if(mode[0])for(let j=0;j<2;j++)impact(130+R(400),120+R(330),3,75)
+ for(let y=1;y<H-1;y++){
+ let q=chaos?Math.sin(y*.2+t*4)*10:0,noise=snow?R(65)-32:0
+ for(let x=1;x<W-1;x++){
+ let i=x+y*W
+ b[i]=((a[i-1]+a[i+1]+a[i-W]+a[i+W])*.5-b[i])*.969
+ let dx=a[i-1]-a[i+1],dy=a[i-W]-a[i+W],X=x*2+dx*.33+q+noise,Y=y*2+dy*.33
+ if(swirl>0){
+ let h=x-160,v=y-133,z=swirl*4/(1+(h*h+v*v)*.0003),sin=Math.sin(z),cos=Math.cos(z)
+ X+=2*(h*(cos-1)-v*sin);Y+=2*(v*(cos-1)+h*sin)
+ }
+ X=mirror?638-X:X
+ let j=Math.max(0,Math.min(638,X|0))+640*Math.max(0,Math.min(478,Y|0)),k=x*2+y*1280
+ out[k]=src[j];out[k+1]=src[j+1];out[k+640]=src[j+640];out[k+641]=src[j+641]
+ }}
+ ;[a,b]=[b,a];g.putImageData(front,0,0)
+ if(snow){g.fillStyle='#27104780';g.fillRect(0,0,640,480);for(let i=0;i<410;i++){g.fillStyle=i%2?'#68ffe963':'#ff81fc88';g.fillRect(R(640),R(480),10+R(90),R(3)+1)}}
+}
+function ring(x,y,r,color='#63fff9',w=3){
+ g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.lineWidth=w;g.strokeStyle=color;g.stroke()
+}
+function label(v,x,y,size=22){g.font='bold '+size+'px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(v,x,y)}
+function bubble(j,t){return [138+j%3*177+Math.sin(t*1.8+j)*37,168+Math.floor(j/3)*172+Math.cos(t*1.5+j*4)*46]}
+function keyPos(t){return [320+Math.sin(t*2)*110,325+Math.sin(t*3)*19]}
+function echo(t){return Math.abs((t-S.at)%3-1.5)*114+26}
+function paint(t,dt){
+ if(ending||S.won||station<0)return
+ g.save();g.shadowColor='#070117';g.shadowBlur=7
+ if(station===1)for(let j of S.dots){
+ let [x,y]=bubble(j,t),grad=g.createRadialGradient(x-9,y-8,2,x,y,39);grad.addColorStop(0,'#35238035');grad.addColorStop(.75,'#4ef6ff44');grad.addColorStop(1,'#fb6efbbb')
+ ring(x,y,38,'#92ffff',2);g.fillStyle=grad;g.fill();g.fillStyle='white';g.beginPath();g.ellipse(x-18,y-24,10,4,-.55,0,7);g.fill()
+ }
+ if(station===2){
+ if(grab!==null&&hypot(px-365,py-262)<55)S.hold+=dt;else S.hold=0
+ ring(365,262,36,'#ff7bcf',3);g.beginPath();g.arc(365,262,40,-Math.PI/2,Math.PI*S.hold-Math.PI/2);g.lineWidth=7;g.strokeStyle='#99ff38';g.stroke()
+ $('#progress').textContent=S.hold.toFixed(1)+'s';if(S.hold>=2)win()
+ }
+ if(station===3){
+ let j=Math.floor((t-S.at)/.82),lit=j<4&&(t-S.at)%.82<.58?S.seq[j]:-1
+ if(lit!==-1&&S.last!==j){S.last=j;if(ctx)ping(2)}
+ for(let i=0;i<3;i++){let x=165+155*i;ring(x,351,51);g.fillStyle=i===lit?'#ff38cd':i===S.touched&&t-S.touch<.25?'#00b699':'#100837d9';g.fill();label('ABC'[i],x,351,34)}
+ $('#progress').textContent=j<4?'WATCH':S.n+'/4'
+ }
+ if(station===4){
+ ring(320,264,131,'#e1fbff77',2)
+ g.beginPath();g.arc(320,264,131,-Math.PI/2,-Math.PI/2+S.spin);g.lineWidth=6;g.strokeStyle='#9fff50';g.stroke();$('#progress').textContent=Math.min(100,Math.floor(S.spin*100/5.9))+'%'
+ }
+ if(station===5){ring(320,246,115,'#8affff',6);ring(320,246,echo(t),'#ff47bf',6)}
+ if(station===6){
+ let u=t-drain
+ if(u>0&&u<8){let [x,y]=keyPos(t);g.translate(x,y);g.rotate(-.36);ring(-31,0,18,'#fff462',9);g.fillStyle='#fff462';g.fillRect(-15,-5,65,10);g.fillRect(39,3,10,20);g.fillRect(22,3,9,13);$('#progress').textContent=Math.ceil(8-u)+'s'}
+ else $('#progress').textContent='DRAIN ↓'
+ }
+ g.restore()
+}
+function point(e){
+ let r=c.getBoundingClientRect();px=640*(e.clientX-r.left)/r.width;py=480*(e.clientY-r.top)/r.height
+}
+function move(t){
+ if(S.won||ending)return
+ if(station===1){
+ let j=S.dots.findIndex(i=>{let [x,y]=bubble(i,t);return hypot(px-x,py-y)<55})
+ if(j!==-1){S.dots.splice(j,1);ping(2);$('#progress').textContent=(6-S.dots.length)+'/6';if(!S.dots.length)win()}
+ }
+ if(station===4){
+ let dx=px-320,dy=py-264,theta=Math.atan2(dy,dx),r=hypot(dx,dy)
+ if(r>67&&r<225){
+ if(S.angle!==null){let d=theta-S.angle;S.spin+=Math.min(.55,Math.abs(Math.atan2(Math.sin(d),Math.cos(d))))}
+ S.angle=theta;if(S.spin>5.9)win()
+ }else S.angle=null
+ }
+ if(station===6&&t-drain<8){let [x,y]=keyPos(t);if(hypot(px-x,py-y)<76)win()}
+}
+function touch(t){
+ if(ending){tune(0);return}
+ impact(px,py,9,310);ping()
+ if(S.won){if(found.length===7)finish();return}
+ if(station===0){$('#progress').textContent=(++S.n)+'/3';if(S.n===3)win()}
+ if(station===3&&t-S.at>=3.28){let j=Math.round((px-165)/155)
+ if(j>=0&&j<3&&Math.abs(py-351)<75){
+ S.touched=j;S.touch=t
+ if(j!==S.seq[S.n]){S.n=0;S.at=t;S.last=-1;popup('Try again. Watch the sequence.',1100)}
+ else if(++S.n===4)win()
+ }}
+ if(station===5){if(Math.abs(echo(t)-115)<24)win();else popup('Listen for the overlap…',680)}
+ move(t)
+}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);grab=e.pointerId;point(e);touch(now())}
+c.onpointermove=e=>{point(e);if(e.pointerId===grab){impact(px,py,5,135);move(now())}}
+c.onlostpointercapture=()=>{grab=null;S.angle=null}
+c.onkeydown=e=>{if(e.key==='Enter'){px=320;py=250;touch(now())}}
+for(let j=0;j<13;j++)eq.append(document.createElement('i'))
+function draw(){
+ requestAnimationFrame(draw);let t=now()
+ if(t-last<.032)return
+ const dt=Math.min(.07,t-last);last=t
+ if(src){water(t);paint(t,dt)}
+ let sec=Math.floor(t-clock);$('#time').textContent=[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(v=>('0'+v).slice(-2)).join(':')
+ Array.from(eq.children).forEach((e,i)=>e.style.height=(10+Math.abs(Math.sin(t*2+i*.4)*Math.sin(i+t*3))*86)+'%')
+}
+pic.onload=()=>{g.drawImage(pic,0,0,640,480);src=new Uint32Array(g.getImageData(0,0,640,480).data.buffer);impact(320,148,8,170);draw()}
+pic.src='bath.webp'
+audioUI();tune(0,false);log('system','Connected to Room 404.');log('drain','I can hear you through the water. Can you hear me?')
+</script></html>
